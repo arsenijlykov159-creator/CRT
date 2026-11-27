@@ -5,10 +5,14 @@
 #include <optional>
 #include <cmath>
 #include <vector>
+#include <cassert>
 
 
 namespace Remain {
 
+	bool isPrime(std::size_t value);
+
+	const std::vector<int>& getPrimeList(int max);
 
 	int LCD(int x, int y);
 

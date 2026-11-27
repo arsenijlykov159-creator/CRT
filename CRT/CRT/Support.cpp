@@ -4,6 +4,37 @@
 
 namespace Remain{
 
+
+	bool isPrime(std::size_t value) {
+		if (value <= 0) return false;
+
+		for (std::size_t i{ 2 }; i * i <= value; ++i) {
+			if (value % i == 0) return false;
+		}
+
+		return true;
+	}
+
+
+	const std::vector<int>& getPrimeList(int max) {
+		assert(max > 0);
+
+		static std::vector<int> prime_list{ 2 };
+		static std::size_t mult{ 2 };
+
+		for (int i{ prime_list.back() + 1 }; ; ++i) {
+			if (isPrime(static_cast<std::size_t>(i))) {
+				prime_list.push_back(i);
+				mult *= static_cast<std::size_t>(i);
+			}
+
+			if (mult >= max) break;
+		}
+
+		return prime_list;
+	}
+
+
 	int LCD(int x, int y) {
 		if (!x) return y;
 		if (!y) return x;

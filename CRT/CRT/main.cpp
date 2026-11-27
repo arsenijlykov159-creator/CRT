@@ -14,16 +14,23 @@ std::ostream& operator<<(std::ostream& out, const std::vector<T>& v) {
 int main() {
 
 	while (true) {
-		int a{};
-		int b{};
-		int c{};
+		int value{};
 
-		std::cin >> a >> b >> c;
+		std::cin >> value;
 
-		std::cout << Remain::first_degreeCon(a, b, c).value_or({ -1 }) << '\n';
+		auto primes{ Remain::getPrimeList(value) };
+		std::size_t count{ primes.size() };
+
+		std::vector<int> decompose(count);
+
+		for (std::size_t i{ 0 }; i < count; ++i) {
+			decompose[i] = value % primes[i];
+		}
+
+		std::cout << decompose << '\n';
 	}
 
-
+	
 
 	return 0;
 }
