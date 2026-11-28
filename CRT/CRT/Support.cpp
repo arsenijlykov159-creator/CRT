@@ -16,22 +16,34 @@ namespace Remain{
 	}
 
 
-	const std::vector<int>& getPrimeList(int max) {
+	std::span<const int> getPrimeList(int max) {
 		assert(max > 0);
 
 		static std::vector<int> prime_list{ 2 };
-		static std::size_t mult{ 2 };
+		static int mult{ 2 };
 
-		for (int i{ prime_list.back() + 1 }; ; ++i) {
-			if (isPrime(static_cast<std::size_t>(i))) {
-				prime_list.push_back(i);
-				mult *= static_cast<std::size_t>(i);
+		if (mult == max) return std::span<int>(prime_list);
+		if (mult < max) {
+			for (int i{ prime_list.back() + 1 }; mult < max; ++i) {
+				if (isPrime(static_cast<std::size_t>(i))) {
+					mult *= i;
+					prime_list.push_back(i);
+				}
 			}
 
-			if (mult >= max) break;
+			return std::span<int>{prime_list};
 		}
 
-		return prime_list;
+		if (max == 1) return std::span<int>{prime_list.begin(), 1};
+
+		int new_mult{ 1 };
+		std::size_t i{ 0 };
+
+		for (; new_mult < max; ++i) {
+			new_mult *= prime_list[i];
+		}
+
+		return std::span<int>{prime_list.begin(), i};
 	}
 
 
@@ -73,6 +85,43 @@ namespace Remain{
 		}
 
 		return result;
+	}
+
+
+
+
+
+	std::optional<int> getValueByRemainder(std::span<const int> modules, std::span<const int> remains) {
+		if (std::all_of(remains.begin(), remains.end(), [](int x) {
+			return (x == 0);
+			})) return multOArray(modules);
+
+		std::size_t size{ modules.size() };
+
+		for (std::size_t i{ 0 }; i < size; ++i) {
+			for (std::size_t j{ i + 1 }; j < size; ++j) {
+				if (LCD(modules[i], modules[j]) != 1) return {};
+			}
+		}
+
+		std::size_t max_module{ multOArray(modules)};
+		//for (auto mod : modules) max_module *= static_cast<std::size_t>(mod);
+
+		std::vector<int> support_remains(size);
+
+		for (std::size_t i{ 0 }; i < size; ++i) {
+			auto result{ first_degreeCon(static_cast<int>(max_module) / modules[i], 1, modules[i]) };
+
+			if (!result || result.value().size() > 1) return {};
+			support_remains[i] = result.value()[0];
+		}
+
+		int result_value{};
+		for (std::size_t i{ 0 }; i < size; ++i) result_value += remains[i] * static_cast<int>(max_module) * support_remains[i] / modules[i];
+
+		auto itog{ first_degreeCon(1, result_value, static_cast<int>(max_module)) };
+		if (!itog || itog.value().size() > 1) return {};
+		else return itog.value()[0];
 	}
 
 }

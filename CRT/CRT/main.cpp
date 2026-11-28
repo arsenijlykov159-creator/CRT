@@ -13,21 +13,22 @@ std::ostream& operator<<(std::ostream& out, const std::vector<T>& v) {
 
 int main() {
 
-	while (true) {
-		int value{};
+	for (int i{ 1 }; i < 1000; ++i) {
 
-		std::cin >> value;
-
-		auto primes{ Remain::getPrimeList(value) };
+		auto primes{ Remain::getPrimeList(i) };
 		std::size_t count{ primes.size() };
 
 		std::vector<int> decompose(count);
 
-		for (std::size_t i{ 0 }; i < count; ++i) {
-			decompose[i] = value % primes[i];
+		for (std::size_t j{ 0 }; j < count; ++j) {
+			decompose[j] = i % primes[j];
 		}
 
-		std::cout << decompose << '\n';
+		//std::cout << decompose << '\n';
+
+		auto initial_value{ Remain::getValueByRemainder(primes, decompose) };
+
+		assert(initial_value.value() == i);
 	}
 
 	
