@@ -21,7 +21,7 @@ std::ostream& operator<<(std::ostream& out, std::span<T, Size> v) {
 }
 
 
-namespace Operations {
+namespace Arr {
 
 	template <typename T, std::size_t Size>
 	std::size_t multOArray(std::span<T, Size> s) {
@@ -31,9 +31,6 @@ namespace Operations {
 
 		return result;
 	}
-
-
-	
 
 }
 

@@ -79,7 +79,7 @@ namespace Remain{
 
 		std::vector<long long> remains(count);
 
-		for (long long i{ 0 }; i < count; ++i) {
+		for (std::size_t i{ 0 }; i < count; ++i) {
 			remains[i] = value % modules[i];
 		}
 
@@ -96,7 +96,7 @@ namespace Remain{
 			}
 		}
 
-		std::size_t max_module{ Operations::multOArray(std::span{ modules }) };
+		std::size_t max_module{ Arr::multOArray(std::span{ modules }) };
 
 		std::vector<long long> support_remains(size);
 
@@ -116,7 +116,9 @@ namespace Remain{
 	}
 
 
-	std::vector<long long> sumRemains(const std::vector<long long>& v1, const std::vector<long long>& v2) {
+	std::vector<long long> doWithRemains(const std::vector<long long>& v1, const std::vector<long long>& v2, Operations::Action action) {
+		if (action == Operations::Action::unknown) return {};
+
 		std::size_t size_1{ v1.size() };
 		std::size_t size_2{ v2.size() };
 
@@ -128,7 +130,7 @@ namespace Remain{
 		std::size_t i{ 0 };
 
 		for (; i < min_size; ++i) {
-			result[i] = v1[i] + v2[i];
+			result[i] = Operations::makeAction(v1[i], v2[i], action).value();
 		}
 
 		for (; i < max_size; ++i) {

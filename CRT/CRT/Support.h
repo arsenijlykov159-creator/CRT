@@ -8,6 +8,7 @@
 #include <cassert>
 #include <span>
 #include "OperationsWithArray.h"
+#include "Action.h"
 
 
 
@@ -26,7 +27,7 @@ namespace Remain {
 
 	std::optional<long long> getValueByRemainder(std::vector<long long> modules, std::span<const long long> remains);
 
-	std::vector<long long> sumRemains(const std::vector<long long>& v1, const std::vector<long long>& v2);
+	std::vector<long long> doWithRemains(const std::vector<long long>& v1, const std::vector<long long>& v2, Operations::Action action);
 
 }
 
