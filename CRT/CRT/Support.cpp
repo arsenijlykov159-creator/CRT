@@ -5,10 +5,10 @@
 namespace Remain{
 
 
-	bool isPrime(std::size_t value) {
-		if (value <= 0) return false;
+	bool isPrime(long long value) {
+		if (value <= 1) return false;
 
-		for (std::size_t i{ 2 }; i * i <= value; ++i) {
+		for (long long i{ 2 }; i * i <= value; ++i) {
 			if (value % i == 0) return false;
 		}
 
@@ -16,68 +16,53 @@ namespace Remain{
 	}
 
 
-	std::span<const int> getPrimeList(int max) {
+	std::vector<long long> getPrimeList(long long max) {
 		assert(max > 0);
 
-		static std::vector<int> prime_list{ 2 };
-		static int mult{ 2 };
+		std::vector<long long> prime_list{ 2 };
+		long long mult{ 2 };
 
-		if (mult == max) return std::span<int>(prime_list);
-		if (mult < max) {
-			for (int i{ prime_list.back() + 1 }; mult < max; ++i) {
-				if (isPrime(static_cast<std::size_t>(i))) {
-					mult *= i;
-					prime_list.push_back(i);
-				}
+		for (long long i{ 3 }; mult < max; ++i) {
+			if (isPrime(i)) {
+				mult *= i;
+				prime_list.push_back(i);
 			}
-
-			return std::span<int>{prime_list};
 		}
 
-		if (max == 1) return std::span<int>{prime_list.begin(), 1};
-
-		int new_mult{ 1 };
-		std::size_t i{ 0 };
-
-		for (; new_mult < max; ++i) {
-			new_mult *= prime_list[i];
-		}
-
-		return std::span<int>{prime_list.begin(), i};
+		return prime_list;
 	}
 
 
-	int LCD(int x, int y) {
-		if (!x) return y;
-		if (!y) return x;
+	long long LCD(long long x, long long y) {
+		if (!x) return std::abs(y);
+		if (!y) return std::abs(x);
 
-		int abs_x{ std::abs(x) };
-		int abs_y{ std::abs(y) };
+		long long abs_x{ std::abs(x) };
+		long long abs_y{ std::abs(y) };
 
-		int max{ abs_x >= abs_y ? abs_x : abs_y };
-		int min{ max == abs_x ? abs_y : abs_x };
+		auto max{ abs_x >= abs_y ? abs_x : abs_y };
+		auto min{ max == abs_x ? abs_y : abs_x };
 
 		if (max % min == 0) return min;
 		return LCD(min, max % min);
 	}
 
 
-	std::optional<std::vector<int>> first_degreeCon(int coef, int cterm, int module) {
-		while (coef >= module) coef -= module;
-		while (coef < 0) coef += module;
+	std::optional<std::vector<long long>> first_degreeCon(long long coef, long long cterm, long long module) {
+		coef = ((coef % module) + module) % module;
 
 		while (cterm >= module) cterm -= module;
 		while (cterm < 0) cterm += module;
 
-		int lcd{ LCD(coef, module) };
-		int test{ cterm % lcd };
+		long long lcd{ LCD(coef, module) };
+		long long test{ cterm % lcd };
 
 		if (test != 0) return {};
 
-		int size{ lcd };
-		std::vector<int> result(size);
+		long long size{ lcd };
+		std::vector<long long> result(size);
 
-		for (int i{ 0 }; i < module && lcd > 0; ++i) {
+		for (long long i{ 0 }; i < module && lcd > 0; ++i) {
 			if ((coef * i) % module == cterm) {
 				result[size - lcd] = i;
 				--lcd;
@@ -88,14 +73,21 @@ namespace Remain{
 	}
 
 
+	std::vector<long long> splitValueIntoRemains(long long value) {
+		auto primes{ getPrimeList(value) };
+		std::size_t count{ primes.size() };
+
+		std::vector<long long> remains(count);
+
+		for (long long i{ 0 }; i < count; ++i) {
+			remains[i] = value % primes[i];
+		}
+
+		return remains;
+	}
 
 
-
-	std::optional<int> getValueByRemainder(std::span<const int> modules, std::span<const int> remains) {
-		if (std::all_of(remains.begin(), remains.end(), [](int x) {
-			return (x == 0);
-			})) return multOArray(modules);
-
+	std::optional<long long> getValueByRemainder(std::vector<long long> modules, std::span<const long long> remains) {
 		std::size_t size{ modules.size() };
 
 		for (std::size_t i{ 0 }; i < size; ++i) {
@@ -104,24 +96,23 @@ namespace Remain{
 			}
 		}
 
-		std::size_t max_module{ multOArray(modules)};
-		//for (auto mod : modules) max_module *= static_cast<std::size_t>(mod);
+		std::size_t max_module{ Operations::multOArray(std::span{ modules }) };
 
-		std::vector<int> support_remains(size);
+		std::vector<long long> support_remains(size);
 
 		for (std::size_t i{ 0 }; i < size; ++i) {
-			auto result{ first_degreeCon(static_cast<int>(max_module) / modules[i], 1, modules[i]) };
+			auto result{ first_degreeCon(static_cast<long long>(max_module) / modules[i], 1, modules[i]) };
 
 			if (!result || result.value().size() > 1) return {};
 			support_remains[i] = result.value()[0];
 		}
 
-		int result_value{};
-		for (std::size_t i{ 0 }; i < size; ++i) result_value += remains[i] * static_cast<int>(max_module) * support_remains[i] / modules[i];
+		long long result_value{};
+		for (std::size_t i{ 0 }; i < size; ++i) result_value += remains[i] * static_cast<long long>(max_module) / modules[i] * support_remains[i];
 
-		auto itog{ first_degreeCon(1, result_value, static_cast<int>(max_module)) };
+		auto itog{ first_degreeCon(1, result_value, static_cast<long long>(max_module)) };
 		if (!itog || itog.value().size() > 1) return {};
-		else return itog.value()[0];
+		else return (itog.value()[0] == 0 ? itog.value()[0] + max_module : itog.value()[0]);
 	}
 
 }

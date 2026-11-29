@@ -7,37 +7,47 @@
 #include <vector>
 #include <cassert>
 #include <span>
-#include <algorithm>
-
-
-template <typename T, std::size_t Size>
-std::ostream& operator<<(std::ostream& out, std::span<T, Size> v) {
-	for (const auto& element : v) out << element << ' ';
-	return out;
-}
+#include "OperationsWithArray.h"
 
 
 
-template <typename T, std::size_t Size>
-std::size_t multOArray(std::span<T, Size> s) {
-	std::size_t result{ 1 };
-
-	for (const auto& element : s) result *= static_cast<std::size_t>(element);
-
-	return result;
-}
 
 namespace Remain {
 
-	bool isPrime(std::size_t value);
+	bool isPrime(long long value);
 
-	std::span<const int> getPrimeList(int max);
+	std::vector<long long> getPrimeList(long long max);
 
-	int LCD(int x, int y);
+	long long LCD(long long x, long y);
 
-	std::optional<std::vector<int>> first_degreeCon(int coef, int cterm, int module);
+	std::optional<std::vector<long long>> first_degreeCon(long long coef, long long cterm, long long module);
 
-	std::optional<int> getValueByRemainder(std::span<const int> modules, std::span<const int> remains);
+	std::vector<long long> splitValueIntoRemains(long long value);
+
+	std::optional<long long> getValueByRemainder(std::vector<long long> modules, std::span<const long long> remains);
+
+	template <typename T>
+	std::vector<T> sumRemains(const std::vector<T>& v1, const std::vector<T>& v2) {
+		std::size_t size_1{ v1.size() };
+		std::size_t size_2{ v2.size() };
+
+		std::size_t min_size{ size_1 <= size_2 ? size_1 : size_2 };
+		std::size_t max_size{ min_size == size_1 ? size_2 : size_1 };
+		const T* num{ max_size == size_1 ? v1.data() : v2.data()};
+
+		std::vector<T> result(max_size);
+		std::size_t i{ 0 };
+
+		for (; i < min_size; ++i) {
+			result[i] = v1[i] + v2[i];
+		}
+
+		for (; i < max_size; ++i) {
+			result[i] = num[i];
+		}
+
+		return result;
+	}
 
 }
 
