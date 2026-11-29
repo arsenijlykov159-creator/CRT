@@ -140,7 +140,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="OperationsWithArray.cpp" />
     <ClCompile Include="Support.cpp" />
   </ItemGroup>
   <ItemGroup>

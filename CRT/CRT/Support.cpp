@@ -17,12 +17,12 @@ namespace Remain{
 
 
 	std::vector<long long> getPrimeList(long long max) {
-		assert(max > 0);
+		assert(max >= 0 && "Remain::getPrimeList(): max must be >= 0");
 
 		std::vector<long long> prime_list{ 2 };
 		long long mult{ 2 };
 
-		for (long long i{ 3 }; mult < max; ++i) {
+		for (long long i{ 3 }; mult <= max; ++i) {
 			if (isPrime(i)) {
 				mult *= i;
 				prime_list.push_back(i);
@@ -73,14 +73,14 @@ namespace Remain{
 	}
 
 
-	std::vector<long long> splitValueIntoRemains(long long value) {
-		auto primes{ getPrimeList(value) };
-		std::size_t count{ primes.size() };
+	std::vector<long long> splitValueIntoRemains(long long value, const std::vector<long long>& modules) {
+		std::size_t count{ modules.size() };
+		if (count == 0) return {};
 
 		std::vector<long long> remains(count);
 
 		for (long long i{ 0 }; i < count; ++i) {
-			remains[i] = value % primes[i];
+			remains[i] = value % modules[i];
 		}
 
 		return remains;
@@ -112,7 +112,30 @@ namespace Remain{
 
 		auto itog{ first_degreeCon(1, result_value, static_cast<long long>(max_module)) };
 		if (!itog || itog.value().size() > 1) return {};
-		else return (itog.value()[0] == 0 ? itog.value()[0] + max_module : itog.value()[0]);
+		return itog.value()[0];
+	}
+
+
+	std::vector<long long> sumRemains(const std::vector<long long>& v1, const std::vector<long long>& v2) {
+		std::size_t size_1{ v1.size() };
+		std::size_t size_2{ v2.size() };
+
+		std::size_t min_size{ size_1 <= size_2 ? size_1 : size_2 };
+		std::size_t max_size{ min_size == size_1 ? size_2 : size_1 };
+		const long long* num{ max_size == size_1 ? v1.data() : v2.data() };
+
+		std::vector<long long> result(max_size);
+		std::size_t i{ 0 };
+
+		for (; i < min_size; ++i) {
+			result[i] = v1[i] + v2[i];
+		}
+
+		for (; i < max_size; ++i) {
+			result[i] = num[i];
+		}
+
+		return result;
 	}
 
 }
