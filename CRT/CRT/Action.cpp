@@ -21,6 +21,22 @@ namespace Operations {
 	}
 
 
+	std::pair<long long, long long> getValues() {
+		while (true) {
+			long long value_1{};
+			long long value_2{};
+			std::cin >> value_1 >> value_2;
+
+			bool success{ std::cin };
+			std::cin.clear();
+			ignoreLine();
+
+			if (success && value_1 >= 0 && value_2 >= 0) return { value_1, value_2 };
+			else std::cerr << "Wrong long long input!\n";
+		}
+	}
+
+
 	Action getOperation() {
 
 		while (true) {

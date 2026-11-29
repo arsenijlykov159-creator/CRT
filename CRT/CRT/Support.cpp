@@ -50,9 +50,7 @@ namespace Remain{
 
 	std::optional<std::vector<long long>> first_degreeCon(long long coef, long long cterm, long long module) {
 		coef = ((coef % module) + module) % module;
-
-		while (cterm >= module) cterm -= module;
-		while (cterm < 0) cterm += module;
+		cterm = ((cterm % module) + module) % module;
 
 		long long lcd{ LCD(coef, module) };
 		long long test{ cterm % lcd };

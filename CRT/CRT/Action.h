@@ -4,6 +4,7 @@
 #include <iostream>
 #include <numeric>
 #include <optional>
+#include <utility>
 
 
 namespace Operations {
@@ -21,6 +22,9 @@ namespace Operations {
 
 
 	void ignoreLine();
+
+
+	std::pair<long long, long long> getValues();
 
 
 	Action getOperation();

@@ -9,33 +9,25 @@
 int main() {
 
 	while (true) {
+
 		std::cout << "Enter a two non-negative values: ";
+		auto [value_1, value_2] = Operations::getValues();
 
-		long long value_1{};
-		long long value_2{};
-
-		std::cin >> value_1 >> value_2;
-
-		if (value_1 < 0 || value_2 < 0) {
-			std::cerr << "Can not work with negative values!\n";
-			return 4;
-		}
 
 		std::cout << "Enter an operation: ";
-
 		auto operation{ Operations::getOperation() };
 
 		if (operation == Operations::Action::difference && (value_1 - value_2 < 0)) {
-			std::cerr << "Can not work with negative values!\n";
-			return 1;
+			std::cerr << "Can not work with negative values!\n\n";
+			continue;
 		}
-		if (operation == Operations::Action::multiply && (value_1 > std::numeric_limits<long long>::max() / value_2)) {
-			std::cerr << "Long long size overflow!\n";
-			return 2;
+		if (operation == Operations::Action::multiply && (value_2 != 0) && (value_1 > std::numeric_limits<long long>::max() / value_2)) {
+			std::cerr << "Long long size overflow!\n\n";
+			continue;
 		}
 		if (operation == Operations::Action::sum && (value_1 > std::numeric_limits<long long>::max() - value_2)) {
-			std::cerr << "Long long size overflow!\n";
-			return 3;
+			std::cerr << "Long long size overflow!\n\n";
+			continue;
 		}
 		
 
@@ -56,9 +48,12 @@ int main() {
 			new_remains[i] %= modules[i];
 		}
 
-		std::cout << "New sum remainders: " << new_remains << '\n';
+		std::cout << "Result remainders: " << new_remains << '\n';
 
-		std::cout << "Result sum: " << Remain::getValueByRemainder(modules, new_remains).value_or(-1) << "\n\n";
+		auto result{ Remain::getValueByRemainder(modules, new_remains) };
+
+		if (!result) std::cerr << "Some error!\n";
+		else std::cout << "Result: " << result.value() << "\n\n";
 	}
 
 	
